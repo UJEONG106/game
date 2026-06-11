@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Glow Blast | Modern Block Puzzle</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container">
+        <header>
+            <div class="logo">GLOW<span>BLAST</span></div>
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="label">SCORE</span>
+                    <span id="current-score" class="value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">BEST</span>
+                    <span id="best-score" class="value">0</span>
+                </div>
+            </div>
+            <div id="combo-display" class="hidden">
+                COMBO x<span id="combo-multiplier">1</span>
+            </div>
+        </header>
+
+        <main>
+            <div id="game-board-container">
+                <div id="game-board" class="board"></div>
+                <div id="placement-ghost" class="ghost hidden"></div>
+            </div>
+
+            <div id="pieces-stash">
+                <div class="stash-slot" id="slot-0" data-index="0"></div>
+                <div class="stash-slot" id="slot-1" data-index="1"></div>
+                <div class="stash-slot" id="slot-2" data-index="2"></div>
+            </div>
+        </main>
+
+        <footer>
+            <button id="restart-btn">NEW GAME</button>
+        </footer>
+
+        <!-- Game Over Overlay -->
+        <div id="game-over" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>GAME OVER</h2>
+                <div class="final-score-display">
+                    <p>Final Score</p>
+                    <div id="final-score">0</div>
+                </div>
+                <div class="new-best-badge hidden" id="new-best">NEW BEST!</div>
+                <button id="play-again-btn">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drag Preview Element -->
+    <div id="drag-preview" class="drag-preview"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
