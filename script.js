@@ -2,6 +2,24 @@
  * GLOW BLAST - Modern Block Puzzle Game
  */
 
+// --- FIREBASE CONFIGURATION ---
+const firebaseConfig = {
+  apiKey: "AIzaSyBRPyjnjSj2MkwaZ4GM9SHVZfFwD-juA2w",
+  authDomain: "game-f3bb2.firebaseapp.com",
+  projectId: "game-f3bb2",
+  storageBucket: "game-f3bb2.firebasestorage.app",
+  messagingSenderId: "1013806217690",
+  appId: "1:1013806217690:web:7587887cc578ed7153a8e3",
+  measurementId: "G-DTQCZT37ZC"
+};
+
+// Initialize Firebase (Compat mode for simplicity in single-file)
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.firestore();
+// --- END FIREBASE CONFIG ---
+
 const SHAPES = [
     // Single
     { shape: [[1]], color: 'c1' },
@@ -52,8 +70,11 @@ class Game {
         this.combo = 0;
         this.stash = [null, null, null];
         this.isGameOver = false;
+        this.playerName = localStorage.getItem('glowBlastPlayerName') || '';
 
         this.initDOM();
+        this.initNickname();
+        this.initLeaderboard();
         this.generateNewStash();
         this.updateStats();
         this.renderBoard();
@@ -172,6 +193,101 @@ class Game {
 
         document.getElementById('restart-btn').onclick = () => this.restart();
         document.getElementById('play-again-btn').onclick = () => this.restart();
+        
+        // Nickname & Settings
+        document.getElementById('settings-btn').onclick = () => this.toggleSettings(true);
+        document.getElementById('close-settings-btn').onclick = () => this.toggleSettings(false);
+        document.getElementById('save-name-btn').onclick = () => this.saveInitialName();
+        document.getElementById('update-name-btn').onclick = () => this.updateNickname();
+    }
+
+    initNickname() {
+        if (!this.playerName) {
+            document.getElementById('name-prompt').classList.remove('hidden');
+        } else {
+            document.getElementById('change-nickname-input').value = this.playerName;
+        }
+    }
+
+    saveInitialName() {
+        const input = document.getElementById('nickname-input');
+        const name = this.sanitize(input.value.trim());
+        if (name && name.length <= 15) {
+            this.playerName = name;
+            localStorage.setItem('glowBlastPlayerName', name);
+            document.getElementById('name-prompt').classList.add('hidden');
+            document.getElementById('change-nickname-input').value = name;
+        } else {
+            alert("Please enter a nickname (max 15 chars)");
+        }
+    }
+
+    toggleSettings(show) {
+        document.getElementById('settings-menu').classList.toggle('hidden', !show);
+    }
+
+    updateNickname() {
+        const input = document.getElementById('change-nickname-input');
+        const name = this.sanitize(input.value.trim());
+        if (name && name.length <= 15) {
+            this.playerName = name;
+            localStorage.setItem('glowBlastPlayerName', name);
+            this.toggleSettings(false);
+            this.renderLeaderboard(); // Re-render to highlight new name
+        } else {
+            alert("Invalid nickname");
+        }
+    }
+
+    sanitize(str) {
+        const temp = document.createElement('div');
+        temp.textContent = str;
+        return temp.innerHTML.slice(0, 15);
+    }
+
+    initLeaderboard() {
+        // Real-time listener for top 10
+        db.collection("scores")
+            .orderBy("score", "desc")
+            .limit(10)
+            .onSnapshot((snapshot) => {
+                const scores = [];
+                snapshot.forEach(doc => scores.push(doc.data()));
+                this.latestLeaderboard = scores;
+                this.renderLeaderboard();
+            });
+    }
+
+    renderLeaderboard() {
+        const listEl = document.getElementById('leaderboard-list');
+        if (!this.latestLeaderboard) return;
+
+        listEl.innerHTML = '';
+        this.latestLeaderboard.forEach((entry, i) => {
+            const item = document.createElement('div');
+            const isMe = entry.name === this.playerName;
+            item.className = `rank-item rank-${i + 1} ${isMe ? 'is-current' : ''}`;
+            
+            item.innerHTML = `
+                <div class="rank-num">#${i + 1}</div>
+                <div class="rank-name">${entry.name}</div>
+                <div class="rank-score">${entry.score.toLocaleString()}</div>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+
+    async submitScore() {
+        if (this.score <= 0) return;
+        try {
+            await db.collection("scores").add({
+                name: this.playerName,
+                score: this.score,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        } catch (e) {
+            console.error("Score submission failed", e);
+        }
     }
 
     updateDragPreview(x, y) {
@@ -568,6 +684,9 @@ class Game {
             this.newBestEl.classList.add('hidden');
         }
         this.gameOverOverlay.classList.remove('hidden');
+        
+        // Auto-submit to Firebase
+        this.submitScore();
     }
 
     restart() {

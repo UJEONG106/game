@@ -8,6 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
     <div id="game-container">
@@ -26,20 +29,34 @@
             <div id="combo-display" class="hidden">
                 COMBO x<span id="combo-multiplier">1</span>
             </div>
+            <button id="settings-btn" class="icon-btn">⚙️</button>
         </header>
 
-        <main>
-            <div id="game-board-container">
-                <div id="game-board" class="board"></div>
-                <div id="placement-ghost" class="ghost hidden"></div>
-            </div>
+        <div id="main-layout">
+            <aside id="leaderboard-panel">
+                <div class="panel-header">
+                    <h3>🏆 GLOBAL TOP 10</h3>
+                </div>
+                <div id="leaderboard-list">
+                    <div class="loading-spinner">Loading...</div>
+                </div>
+            </aside>
 
-            <div id="pieces-stash">
-                <div class="stash-slot" id="slot-0" data-index="0"></div>
-                <div class="stash-slot" id="slot-1" data-index="1"></div>
-                <div class="stash-slot" id="slot-2" data-index="2"></div>
-            </div>
-        </main>
+            <main>
+                <div id="game-board-container">
+                    <div id="game-board" class="board"></div>
+                    <div id="placement-ghost" class="ghost hidden"></div>
+                </div>
+
+                <div id="pieces-stash">
+                    <div class="stash-slot" id="slot-0" data-index="0"></div>
+                    <div class="stash-slot" id="slot-1" data-index="1"></div>
+                    <div class="stash-slot" id="slot-2" data-index="2"></div>
+                </div>
+            </main>
+            
+            <div class="spacer-right"></div>
+        </div>
 
         <footer>
             <button id="restart-btn">NEW GAME</button>
@@ -55,6 +72,28 @@
                 </div>
                 <div class="new-best-badge hidden" id="new-best">NEW BEST!</div>
                 <button id="play-again-btn">PLAY AGAIN</button>
+            </div>
+        </div>
+        <!-- Name Prompt Overlay -->
+        <div id="name-prompt" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>WELCOME</h2>
+                <p>Enter your nickname to join the leaderboard</p>
+                <input type="text" id="nickname-input" maxlength="15" placeholder="Your Name">
+                <button id="save-name-btn">START PLAYING</button>
+            </div>
+        </div>
+
+        <!-- Settings Overlay -->
+        <div id="settings-menu" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>SETTINGS</h2>
+                <div class="setting-item">
+                    <label>Change Nickname</label>
+                    <input type="text" id="change-nickname-input" maxlength="15">
+                </div>
+                <button id="update-name-btn">SAVE</button>
+                <button id="close-settings-btn" class="secondary">CLOSE</button>
             </div>
         </div>
     </div>
